@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#123c3b">
   <meta name="description" content="Explore the interactive portfolio of Emtu, a Computer Engineering student and software developer in Mashhad, Iran.">
   <title>Emtu’s World — Interactive Portfolio</title>
-<meta name="emtu-version" content="53">
+<meta name="emtu-version" content="54">
   <link rel="preload" href="./assets/islands/0.webp" as="image" fetchpriority="high">
   <link rel="modulepreload" href="./src/desk.js">
   <link rel="stylesheet" href="./src/desk.css">
@@ -1576,7 +1576,7 @@ function drawParisWater(ctx,project,view,depth,piles,time,mix,reduced){
 
 // The two GLB curves are reparametrized by distance: smooth, constant-speed motion,
 // with braking and pedestrian / vehicle separation. All dimensions in world metres.
-const TRAFFIC_SPEED=2.86,TRAFFIC_SIZE=1.28,TRAFFIC_CLEARANCE=.72;
+const TRAFFIC_SPEED=[2.00,1.86],TRAFFIC_SIZE=1.28,TRAFFIC_CLEARANCE=.72;
 function createParisTraffic(tracks){
  const wrap=(v,L)=>((v%L)+L)%L,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
  const route=tracks.map(track=>{
@@ -1587,7 +1587,7 @@ function createParisTraffic(tracks){
   function at(d,index){const p=pos(d),a=pos(d-.11),b=pos(d+.11);return {...p,dx:b.x-a.x,dz:b.z-a.z,index}}
   return {length,pos,at};
  });
- const cars=route.map((r,index)=>({distance:0,speed:TRAFFIC_SPEED-index*.2,index,blockedTime:0,signal:0,...r.at(0,index)}));
+ const cars=route.map((r,index)=>({distance:0,speed:TRAFFIC_SPEED[index],index,blockedTime:0,signal:0,...r.at(0,index)}));
  const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
  function segmentDistance(a,b,p){const dx=b.x-a.x,dz=b.z-a.z,l=dx*dx+dz*dz,t=l?clamp(((p.x-a.x)*dx+(p.z-a.z)*dz)/l,0,1):0;return Math.hypot(a.x+t*dx-p.x,a.z+t*dz-p.z)}
  function canStep(a,b){
@@ -1621,7 +1621,7 @@ function createParisTraffic(tracks){
    c.playerBlocking=forward>.10&&playerFree<1.12&&playerFree<=free+.20;
    const tangent=r.at(c.distance+.65,c.index);
    const bend=1-clamp((c.dx*tangent.dx+c.dz*tangent.dz)/(heading*(Math.hypot(tangent.dx,tangent.dz)||1)),-1,1);
-   const cruise=(TRAFFIC_SPEED-.20*c.index)*(1-Math.min(.36,bend*.9));
+   const cruise=TRAFFIC_SPEED[c.index]*(1-Math.min(.36,bend*.9));
    const goal=Math.min(cruise,Math.sqrt(Math.max(0,2*2.9*(free-.07))));
    c.braking=free<.55||goal<c.speed-.12;
    c.speed+=clamp(goal-c.speed,-dt*3.1,dt*1.35);
